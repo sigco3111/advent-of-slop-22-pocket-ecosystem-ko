@@ -20,7 +20,7 @@ export type HudActions = {
 };
 export type HudState = { paused: boolean; pauseReason: string; speed: Speed };
 
-const TABS = [['balance', 'Balance'], ['dials', 'Dials'], ['jobs', 'Jobs'], ['crew', 'Crew']] as const;
+const TABS = [['balance', '균형'], ['dials', '조절기'], ['jobs', '작업'], ['crew', '대원']] as const;
 type Tab = (typeof TABS)[number][0];
 const TAB_TARGETS: Record<Tab, HintTarget[]> = {
   balance: ['o2Flows', 'co2Flows', 'power'],
@@ -31,7 +31,7 @@ const TAB_TARGETS: Record<Tab, HintTarget[]> = {
 const HINT_GAP = 3; // seconds of play between two hints
 const LOG_SOLS = 30;
 const HOLD_SOLS = 17; // about 4 seconds: bad news keeps its place on a small screen this long
-const BUSY = 'The crew is busy';
+const BUSY = '대원이 다른 작업 중입니다';
 
 const arrow = (): SVGSVGElement =>
   svg('svg', { viewBox: '0 0 12 12', class: 'arrow', 'aria-hidden': 'true' }, svg('path', { d: 'M1 6h9M6.5 2.5 10 6l-3.5 3.5' }));
@@ -57,13 +57,13 @@ export class Hud {
 
   constructor(private readonly on: HudActions) {
     this.live.setAttribute('aria-live', 'polite');
-    this.pauseButton = button('pause', 'Pause', on.togglePause);
+    this.pauseButton = button('pause', '일시정지', on.togglePause);
     const bar = this.bar();
     const left = h('div', 'left', this.vitals(), this.crew());
     const right = this.flows();
     const dock = h('div', 'dock', this.dials(), this.jobs());
     const tabs = this.tabs();
-    this.hintBox.append(this.hintText, button('primary', 'Got it', this.on.hintRead));
+    this.hintBox.append(this.hintText, button('primary', '확인', this.on.hintRead));
     this.hintBox.hidden = true;
     this.pausedNote.hidden = true;
     this.stage.append(this.eventBanners(), h('div', 'stage-foot', this.pausedNote, this.hintBox, this.logBox));
@@ -85,7 +85,7 @@ export class Hud {
   }
 
   state({ paused, pauseReason, speed }: HudState): void {
-    setText(this.pauseButton, paused ? 'Resume' : 'Pause');
+    setText(this.pauseButton, paused ? '계속하기' : '일시정지');
     setAttr(this.pauseButton, 'aria-pressed', String(paused));
     this.pausedNote.hidden = !paused;
     setText(this.pausedNote, pauseReason);
@@ -95,7 +95,7 @@ export class Hud {
   log(entries: readonly LogEntry[], sol: number): void {
     for (const entry of entries.slice(this.logShown)) {
       if (this.joinDeaths(entry)) continue;
-      const item = h('li', '', h('span', 'log-sol', `Sol ${number(Math.floor(entry.sol))}`), entry.text);
+      const item = h('li', '', h('span', 'log-sol', `${number(Math.floor(entry.sol))}솔`), entry.text);
       item.dataset['tone'] = entry.tone;
       item.dataset['sol'] = String(entry.sol);
       if (entry.death !== undefined) {
@@ -125,8 +125,8 @@ export class Hud {
     const names = [...(item.dataset['names'] ?? '').split('|'), death.name];
     item.dataset['names'] = names.join('|');
     item.dataset['sol'] = String(sol);
-    const text = `${names.slice(0, -1).join(', ')} and ${death.name} have died: ${CAUSES[death.cause].past}.`;
-    item.replaceChildren(h('span', 'log-sol', `Sol ${number(Math.floor(sol))}`), text);
+    const text = `${names.join(', ')} 사망: ${CAUSES[death.cause].past}.`;
+    item.replaceChildren(h('span', 'log-sol', `${number(Math.floor(sol))}솔`), text);
     this.logBox.append(item);
     this.live.textContent = text;
     return true;
@@ -173,13 +173,13 @@ export class Hud {
     const marks = h('span', 'progress-marks');
     const track = h('div', 'progress', fill, marks);
     track.setAttribute('role', 'progressbar');
-    track.setAttribute('aria-label', 'Sols until the rescue ship');
+    track.setAttribute('aria-label', '구조선 도착까지 남은 솔');
     track.setAttribute('aria-valuemax', String(SOLS_TO_RESCUE));
     let shown = 0;
     this.paint.push((s, history) => {
       const now = Math.min(SOLS_TO_RESCUE, Math.floor(s.sol));
-      setText(sol, `Sol ${now}`);
-      setText(rest, `Rescue in ${SOLS_TO_RESCUE - now}`);
+      setText(sol, `${now}솔`);
+      setText(rest, `구조까지 ${SOLS_TO_RESCUE - now}솔`);
       setAttr(track, 'aria-valuenow', String(now));
       setStyle(fill, 'transform', `scaleX(${(now / SOLS_TO_RESCUE).toFixed(3)})`);
       if (history.events.length === shown) return;
@@ -187,7 +187,7 @@ export class Hud {
       marks.replaceChildren(
         ...history.events.map((e) => {
           const mark = h('i', '');
-          mark.title = `${EVENTS[e.id].label}, sol ${Math.round(e.hitSol)}`;
+          mark.title = `${Math.round(e.hitSol)}솔: ${EVENTS[e.id].label}`;
           mark.style.left = `${(100 * e.hitSol) / SOLS_TO_RESCUE}%`;
           return mark;
         }),
@@ -195,19 +195,19 @@ export class Hud {
     });
     const speeds = h('div', 'speeds');
     speeds.setAttribute('role', 'group');
-    speeds.setAttribute('aria-label', 'Speed');
+    speeds.setAttribute('aria-label', '속도');
     for (const speed of [0.5, 1, 2] as const) {
       const el = button('', `${speed}x`, () => this.on.setSpeed(speed));
       this.speedButtons.set(speed, el);
       speeds.append(el);
     }
-    return h('header', 'bar', h('div', 'sol', sol, rest), track, h('div', 'time', this.pauseButton, speeds, button('quiet how-link', 'How it works', this.on.openHow)));
+    return h('header', 'bar', h('div', 'sol', sol, rest), track, h('div', 'time', this.pauseButton, speeds, button('quiet how-link', '작동 원리', this.on.openHow)));
   }
 
   private vitals(): HTMLElement {
     const list = h('div', 'vitals');
     list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', 'Vital readings');
+    list.setAttribute('aria-label', '생존 지표');
     for (const r of READINGS) {
       const value = h('b', 'vital-value');
       const word = h('span', 'vital-word');
@@ -242,7 +242,7 @@ export class Hud {
         // Crops live on a few hundredths of a kPa of CO2, so small values get one more digit.
         setText(value, number(v, r.id === 'co2' && v < 0.1 ? 3 : r.digits));
         setText(word, text);
-        setText(trendWord, way);
+        setText(trendWord, ({ up: '상승', down: '하락', still: '변화 없음' } as Record<string, string>)[way] ?? way);
         setAttr(trend, 'data-way', way);
         setAttr(row, 'data-level', tone);
         setStyle(marker, 'transform', `translateX(${at(v).toFixed(1)}%)`);
@@ -252,7 +252,7 @@ export class Hud {
     const health = h('b', 'vital-value');
     const limit = h('span', 'vital-word');
     const fill = h('i', 'gauge-marker');
-    const crops = h('div', 'vital vital-crops', h('span', 'vital-short', 'Crops'), h('span', 'vital-reading', health, h('span', 'vital-unit', '%')), limit, h('span', 'gauge', fill));
+    const crops = h('div', 'vital vital-crops', h('span', 'vital-short', '작물'), h('span', 'vital-reading', health, h('span', 'vital-unit', '%')), limit, h('span', 'gauge', fill));
     list.append(crops);
     this.paint.push((s) => {
       setText(health, number(100 * s.crops.health));
@@ -265,7 +265,7 @@ export class Hud {
 
   private crew(): HTMLElement {
     const list = h('div', 'crew-list');
-    const box = h('section', 'crew', h('h2', '', 'Crew'), list);
+    const box = h('section', 'crew', h('h2', '', '대원'), list);
     this.target('crew', box);
     const rows: { row: HTMLElement; name: HTMLElement; note: HTMLElement; mass: HTMLElement; fill: HTMLElement }[] = [];
     const crops = h('p', 'crops-line');
@@ -283,30 +283,30 @@ export class Hud {
         setText(parts.name, c.name);
         setText(
           parts.note,
-          !c.alive ? `Died, sol ${number(Math.floor(c.diedSol ?? s.sol))}${c.ailment === null ? '' : `: ${CAUSES[c.ailment].short}`}` : c.ailment !== null ? CAUSES[c.ailment].now : c.role,
+          !c.alive ? `${number(Math.floor(c.diedSol ?? s.sol))}솔에 사망${c.ailment === null ? '' : `: ${CAUSES[c.ailment].short}`}` : c.ailment !== null ? CAUSES[c.ailment].now : c.role,
         );
         setText(parts.mass, c.alive ? `${number(c.massKg)} kg${Math.round(change) === 0 ? '' : `, ${change > 0 ? '+' : ''}${number(change)}%`}` : '');
         setStyle(parts.fill, 'transform', `scaleX(${Math.max(0, c.health).toFixed(2)})`);
         const level = !c.alive ? 'dead' : c.health < 0.35 ? 'bad' : c.health < 0.7 || c.ailment !== null ? 'warn' : 'ok';
         setAttr(parts.row, 'data-level', level);
-        setAttr(parts.row, 'aria-label', c.alive ? `${c.name}, ${c.role}, health ${number(100 * c.health)}%` : `${c.name}, dead`);
+        setAttr(parts.row, 'aria-label', c.alive ? `${c.name}, ${c.role}, 건강 ${number(100 * c.health)}%` : `${c.name}, 사망`);
       });
-      setText(crops, `Crops ${number(100 * s.crops.health)}% healthy, ${cropLimit(s.crops.limitedBy)}.`);
+      setText(crops, `작물 건강 ${number(100 * s.crops.health)}% · ${cropLimit(s.crops.limitedBy)}`);
     });
     return box;
   }
 
   private flows(): HTMLElement {
-    const air: [string, string] = ['Taken from the air', 'Added to the air'];
-    const o2 = new FlowBlock('Oxygen', 'kg per sol', O2_ROWS, air, 'air');
-    const co2 = new FlowBlock('Carbon dioxide', 'kg per sol', CO2_ROWS, air, 'air');
-    const power = new FlowBlock('Power', 'kWh per sol', POWER_ROWS, ['Used', 'Made'], 'supply');
-    const food = new FlowBlock('Food', 'kcal per sol', FOOD_ROWS, ['Gone', 'Grown'], 'supply');
+    const air: [string, string] = ['대기에서 제거', '대기에 추가'];
+    const o2 = new FlowBlock('산소', 'kg/솔', O2_ROWS, air, 'air');
+    const co2 = new FlowBlock('이산화탄소', 'kg/솔', CO2_ROWS, air, 'air');
+    const power = new FlowBlock('전력', 'kWh/솔', POWER_ROWS, ['사용', '생산'], 'supply');
+    const food = new FlowBlock('식량', 'kcal/솔', FOOD_ROWS, ['감소', '재배'], 'supply');
     this.target('o2Flows', o2.el);
     this.target('co2Flows', co2.el);
     this.target('power', power.el);
     this.paint.push((s) => {
-      const crops = s.o2Flows.fire < 0 ? 'Crops and fire' : 'Crops';
+      const crops = s.o2Flows.fire < 0 ? '작물과 화재' : '작물';
       o2.rename('crops', crops);
       co2.rename('crops', crops);
       o2.update(withFire(s.o2Flows), o2Sentence(s));
@@ -320,8 +320,8 @@ export class Hud {
       airButton.setAttribute('aria-pressed', String(view === 'air'));
       supplyButton.setAttribute('aria-pressed', String(view === 'supply'));
     };
-    const airButton = button('', 'Oxygen and CO2', () => pick('air'));
-    const supplyButton = button('', 'Power and food', () => pick('supply'));
+    const airButton = button('', '산소와 CO₂', () => pick('air'));
+    const supplyButton = button('', '전력과 식량', () => pick('supply'));
     box.append(h('div', 'flow-switch', airButton, supplyButton), o2.el, co2.el, power.el, food.el);
     pick('air');
     return box;
@@ -373,7 +373,7 @@ export class Hud {
 
   private jobs(): HTMLElement {
     const list = h('div', 'job-list');
-    const box = h('section', 'jobs', h('h2', '', 'Jobs, one at a time'), list);
+    const box = h('section', 'jobs', h('h2', '', '작업은 한 번에 하나씩'), list);
     this.target('jobs', box);
     for (const id of JOB_ORDER) {
       const note = h('span', 'job-note');
@@ -385,8 +385,8 @@ export class Hud {
         const a = s.actions.find((x) => x.id === id);
         if (a === undefined) throw new Error(`The simulation has no job "${id}"`);
         const needed = neededJobs(s).has(id);
-        const uses = id !== 'releaseO2' || a.usesLeft === null ? '' : ` ${a.usesLeft} left.`;
-        const text = a.progress !== null ? `Working, ${number(100 * a.progress)}%` : a.available ? `${JOBS[id].does}.${uses}` : (a.reason ?? BUSY);
+        const uses = id !== 'releaseO2' || a.usesLeft === null ? '' : ` ${a.usesLeft}회 남음.`;
+        const text = a.progress !== null ? `작업 중 ${number(100 * a.progress)}%` : a.available ? `${JOBS[id].does}.${uses}` : (a.reason ?? BUSY);
         setText(note, text);
         // aria-disabled rather than disabled: the button keeps its focus and the reason stays readable.
         setAttr(el, 'aria-disabled', String(!a.available));
@@ -399,7 +399,7 @@ export class Hud {
 
   private tabs(): HTMLElement {
     const nav = h('nav', 'tabs');
-    nav.setAttribute('aria-label', 'Panels');
+    nav.setAttribute('aria-label', '정보 패널');
     for (const [id, label] of TABS) {
       const el = button('', label, () => this.showTab(id));
       this.tabButtons.set(id, el);
@@ -412,10 +412,10 @@ export class Hud {
       const crew = this.tabButtons.get('crew');
       if (jobs === undefined || crew === undefined) throw new Error('Missing tab');
       const needed = [...neededJobs(s)].filter((id) => s.actions.find((a) => a.id === id)?.available === true).length;
-      setText(jobs, needed > 0 ? `Jobs (${needed})` : 'Jobs');
+      setText(jobs, needed > 0 ? `작업 (${needed})` : '작업');
       setAttr(jobs, 'data-alert', needed > 0 ? '' : null);
       const alive = s.crew.filter((c) => c.alive).length;
-      setText(crew, `Crew ${alive}/${s.crew.length}`);
+      setText(crew, `대원 ${alive}/${s.crew.length}`);
       setAttr(crew, 'data-alert', s.crew.some((c) => c.alive && c.ailment !== null) || alive < s.crew.length ? '' : null);
     });
     return nav;
@@ -457,14 +457,13 @@ export class Hud {
         setText(b.title, info.label);
         setText(b.text, text);
         const sols = left === null ? 0 : Math.max(0, Math.ceil(left));
-        const unit = sols === 1 ? 'sol' : 'sols';
-        setText(b.count, left === null ? 'Until fixed' : warning ? `In ${sols} ${unit}` : `${sols} ${unit} left`);
+        setText(b.count, left === null ? '복구할 때까지' : warning ? `${sols}솔 뒤` : `${sols}솔 남음`);
         setStyle(b.fill, 'transform', `scaleX(${left === null || whole <= 0 ? 1 : Math.min(1, Math.max(0, left / whole)).toFixed(2)})`);
         if (b.job !== null) {
           const a = s.actions.find((x) => x.id === info.job);
           if (a === undefined || info.job === null) throw new Error(`The simulation has no job for "${e.id}"`);
           setAttr(b.job, 'aria-disabled', String(!a.available));
-          setText(b.job, a.progress !== null ? `Working, ${number(100 * a.progress)}%` : a.available ? JOBS[info.job].label : (a.reason ?? BUSY));
+          setText(b.job, a.progress !== null ? `작업 중 ${number(100 * a.progress)}%` : a.available ? JOBS[info.job].label : (a.reason ?? BUSY));
         }
       }
       for (const [key, b] of shown) {

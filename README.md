@@ -1,106 +1,74 @@
-# Pocket ecosystem
+# 포켓 생태계 · Pocket Ecosystem
 
-A browser game for day 22 of [Advent of AI Slop](https://advent-of-slop.quesma.com). Four people live in a sealed
-glass dome on Mars, and the rescue ship lands in 500 sols. A run takes about two minutes, plus pauses.
+화성의 밀폐 돔에서 대원 네 명을 500솔 동안 지키는 자원 관리 게임입니다. 조절기는 언제든 바꿀 수 있지만 대원이 할 수 있는 작업은 한 번에 하나뿐입니다. 한 판은 기본 속도로 약 2분이며, `Space`로 멈춰 생각할 수 있습니다.
 
-![The dome during a meteorite leak, with live flows of oxygen and CO2](public/preview.png)
+[원작 저장소](https://github.com/jakozaur/advent-of-slop-22-pocket-ecosystem) · [영문 원본 README](README.en.md)
 
-It is built on what happened in Biosphere 2, sealed in 1991. Microbes in the rich soil used up the oxygen. Bare concrete
-absorbed the CO2 they gave off, which hid the cause. Here every flow is on screen.
+## PC 실행 화면
 
-## How to play
+| 시작 화면 | 돔 운영 화면 |
+| --- | --- |
+| ![구조선 도착까지 500솔이 남은 한국어 시작 화면](docs/pc-title.jpg) | ![생존 지표, 물질 흐름, 조절기, 대원 상태가 보이는 운영 화면](docs/pc-hud.jpg) |
 
-- **Six dials:** lamps, potatoes or soybeans, CO2 scrubber, electrolysis, rations, compost. Each one costs something.
-- **Five jobs, one at a time:** dust the panels, patch a leak, seal the concrete, release reserve oxygen, clear blight.
-- **Events:** dust storms, cold snaps, lamp failures and blight are forecast. Meteorites are not.
-- **Every dome differs:** its number sets the soil, the sunlight and the events. `#dome=42` in the address opens dome 42.
-- **To start:** read whether the soil is active and set electrolysis to match. Keep CO2 down with the
-  scrubber. Cut the lamps before a storm. Add compost only when the crops lack nutrients.
-- Space pauses. Dials work while paused. Drag to turn the dome.
+![바이오스피어 2 배경과 게임의 물질수지를 설명하는 작동 원리 화면](docs/pc-how.jpg)
 
-## Difficulty, measured
+## 시작하기
 
-`pnpm simulate` plays domes 1 to 1,000 with rule-based players, who see the same warning levels as a person.
+1. **돔 밀폐하기**를 누르면 시간이 흐릅니다. 주소에 붙는 `#dome=42` 같은 번호가 토양, 일조량, 이벤트를 정합니다. 같은 번호를 열면 같은 조건으로 시작합니다.
+2. 산소 막대에서 **토양 미생물**이 쓰는 양을 확인하세요. 산소가 줄면 전기분해로 생산할 수 있지만 물과 배터리를 씁니다.
+3. **이산화탄소**는 작물에 필요하고 많으면 대원에게 해롭습니다. 부족할 때는 제거기부터 줄여 보세요. 콘크리트 밀봉은 되돌릴 수 없습니다.
+4. 폭풍이나 한파 예보가 뜨면 전력을 아껴 두고, 운석 충돌은 예고 없이 나타나므로 누출부터 막으세요.
 
-| Player | Wins | Mean sols survived | Mean survivors |
-|---|---|---|---|
-| Does nothing | 0.0% | 189 | 0.0 |
-| Best fixed dials found, all jobs done, concrete sealed | 13.1% | 270 | 0.4 |
-| Best fixed dials found, all jobs done, concrete left bare | 13.6% | 269 | 0.4 |
-| Careful first-timer: one dial at a time, 3 to 5 seconds late | 43.7% | 412 | 1.5 |
-| Expert: reads the flows and prepares for the forecast | 91.9% | 486 | 3.5 |
+| 조작 | 기능 |
+| --- | --- |
+| 드래그 | 돔 주위를 돌려 보기 |
+| Space 또는 상단 버튼 | 일시정지·재개. 멈춰도 조절기를 바꿀 수 있음 |
+| 0.5× / 1× / 2× | 시뮬레이션 진행 속도 |
+| 슬라이더 6개 | 재배등, 감자 비율, CO₂ 제거기, 전기분해, 배급량, 퇴비 |
+| 작업 버튼 5개 | 패널 청소, 누출 수리, 콘크리트 밀봉, 예비 산소 방출, 감자 역병 제거 |
 
-A win means that at least one person is alive on sol 500. These are programs, not people: no group of human players was
-measured. The game was tuned partly on domes 1 to 500, so they are not a fully independent sample.
+## 구현된 시스템 상세
 
-## The model
+### 공기와 질량수지
 
-The simulation keeps mass balances for O2, CO2 and nitrogen, a closed carbon ledger, and stocks of heat, power, water,
-nutrients and food. It steps every 0.1 sol. The tests check that no gas or carbon appears or vanishes.
+산소·이산화탄소·질소를 각각 질량으로 추적합니다. 작물과 전기분해는 산소를 공급하고 대원·토양·화재·누출은 소비하거나 밖으로 내보냅니다. CO₂는 사람과 토양에서 생성되며 작물, 제거기, 콘크리트, 누출에 의해 줄어듭니다. 누출은 산소 외에도 질소를 잃게 하므로, 산소 비율만 보고는 호흡이 가능한지 알 수 없습니다. 게이지는 산소 분압과 화재 위험을 나타내는 산소 비율을 함께 고려합니다.
 
-Its 128 main parameters are 44 taken from sources and 84 of our own choice or estimate, each with a reason. "How it works"
-in the game lists them, from [`src/sim/params.ts`](src/sim/params.ts). Damage rates, event lengths and job times are also
-our own choices. They are in `crew.ts`, `events.ts` and `index.ts` next to it. The warning levels are in
-[`src/sim/levels.ts`](src/sim/levels.ts), shared by the simulation, the gauges and the measured players.
+### 농사와 대원 상태
 
-### Limits
+조절기는 감자 재배 비율을 정하고, 나머지는 콩을 재배합니다. 감자는 열량, 콩은 단백질과 지방의 공급원입니다. 빛, 온도, CO₂, 물, 양분 제약은 성장과 수확에 영향을 줍니다. 새로 자란 작물이 식탁에 오기까지 약 45솔이 걸리므로 당장 배급을 늘리는 것과 장기 생산을 늘리는 것은 다릅니다. 배급이 부족하면 체중이 먼저 줄고 건강이 뒤따라 악화됩니다.
 
-- **It is a game, not a forecast.** The tuned values set the difficulty. Do not cite them.
-- Some of them carry much weight without a source: soil activity from dome to dome, how well sealing works, heat loss
-  through the glass, the chance of fire, and how fast bad air or hunger damages health.
-- Storms are milder than the worst real one: up to 65% of sunlight lost, against 97% in 2018. Meteorite hits are far
-  more frequent than in reality.
-- Sealing the concrete is optional. Bare concrete works as a free scrubber, and with fixed dials the win rate is about the
-  same either way. Seal it when the crops run short of CO2; sealed too early, CO2 can poison the crew.
-- In Biosphere 2 the crops were never short of CO2. Here they can be, because the dome is small and the scrubber strong.
-- Day and night are averaged, humidity is left out, water is a single stock, and the air is fully mixed.
-- After two bad leaks so much nitrogen is gone that the safe range for oxygen gets very narrow: enough to breathe is
-  close to enough to burn.
+### 전력과 이벤트
 
-## Sources
+태양광 발전량에서 재배등, 난방, 제거기, 전기분해, 생명 유지 소비량을 뺍니다. 발전이 부족하면 배터리가 보완하지만 바닥나면 장비 출력이 제한됩니다. 모래폭풍은 일조량과 발전량을 떨어뜨리고 패널에 먼지를 남깁니다. 한파는 난방 부하를 높이고 재배등 고장은 성장과 산소 생산을 줄입니다. 운석으로 난 구멍을 수리해도 이미 새어 나간 공기는 돌아오지 않습니다.
 
-No external pictures, models or sounds: the 3D scene is generated in code. The font is
-[Archivo](https://fontsource.org/fonts/archivo), and the scene uses [three.js](https://threejs.org).
+### 결과 화면
 
-- **Biosphere 2:** [Severinghaus and others 1994](https://doi.org/10.1029/94EO00285) on the lost oxygen,
-  [Broecker 1996](https://www.geosociety.org/gsatoday/archive/6/7/pdf/i1052-5173-6-7-sci.pdf) on soil and concrete,
-  [Nelson and others 1994](https://ecotechnics.edu/wp-content/uploads/2026/06/6ASR-Bio-2-atmospheric-dynamics-1994.pdf)
-  on the air and the leak rate,
-  [Weyer and others 2000](https://simoc.space/wp-content/uploads/2018/09/BIOSPHERE2_Energy_metabolism.pdf) and
-  [Walford and others 1992](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC50586/) and
-  [2002](https://doi.org/10.1093/gerona/57.6.b211) on the crew,
-  [Wikipedia](https://en.wikipedia.org/wiki/Biosphere_2) for the dates.
-- **Crew:** [NASA life support values, BVAD 2022](https://ntrs.nasa.gov/api/citations/20210024855/downloads/BVAD_2.15.22-final.pdf),
-  [NASA-STD-3001](https://standards.nasa.gov/system/files/tmp/NASA-STD-3001%20Vol%202%20Rev%20F.pdf),
-  [US EPA on CO2](https://www.epa.gov/sites/production/files/2015-06/documents/co2report.pdf),
-  [Rand and others 2003](https://pubmed.ncbi.nlm.nih.gov/12499330/) on protein.
-- **Crops and food:** NASA BVAD again,
-  [Corey 1990](https://ntrs.nasa.gov/api/citations/19910010713/downloads/19910010713.pdf) on soybeans,
-  [Tibbitts and others 1994](https://ntrs.nasa.gov/api/citations/19950005536/downloads/19950005536.pdf) on potatoes,
-  USDA on [potatoes](https://fdc.nal.usda.gov/food-details/170026/nutrients) and
-  [soybeans](https://fdc.nal.usda.gov/food-details/174270/nutrients).
-- **Mars and machines:** [Appelbaum and Flood 1989](https://ntrs.nasa.gov/api/citations/19890018252/downloads/19890018252.pdf)
-  on sunlight, [Lorenz and others 2021](https://doi.org/10.1016/j.pss.2021.105337) on dust (abstract only),
-  [Kusuma and others 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105460/) on LED lamps,
-  [Perry and others 1997](https://ntrs.nasa.gov/api/citations/19970034574/downloads/19970034574.pdf) on the scrubber,
-  [NASA 2008](https://ntrs.nasa.gov/api/citations/20080036243/downloads/20080036243.pdf) on electrolysis.
+500솔째에 최소 한 명이 생존하면 구조에 성공합니다. 점수는 경과 시간 최대 100점, 생존 대원 1인당 150점(최대 600점), 건강 최대 300점으로 계산합니다. 보고서에는 대원 상태, 산소·CO₂ 그래프, 물질 흐름 합계, 다음 판에 적용할 조언이 나옵니다. 원작 실험을 재현하는 과학 도구가 아니라, 실제 실험에서 착안하고 플레이에 맞춰 수치를 조정한 게임입니다.
 
-## How it was made
+## 기술 상세
 
-Built by Claude Code with Claude Opus 5.6. An interview fixed the design, then a workflow of nine agents did the work: three
-researchers, three builders (simulation, 3D scene, interface), one integrator and two reviewers (science and playtest). The
-main session fixed what the reviewers found.
+| 위치 | 역할 |
+| --- | --- |
+| `src/sim/index.ts` | 0.1솔 단위 시뮬레이션, 작업과 이벤트, 경고, 결과 |
+| `src/sim/levels.ts` | 시뮬레이션과 UI가 함께 사용하는 경고·안전 경계 |
+| `src/sim/params.ts` | 게임에 쓰는 기본값과 문헌 출처 |
+| `src/scene/` | three.js로 그리는 돔, 작물, 대원, 장비, 화성 지형 |
+| `src/ui/` | DOM 기반 HUD·조절기·보고서, SVG 그래프, 도움말 |
+| `src/main.ts` | 돔 번호·재생 속도·일시정지·화면 전환 |
+| `tests/` · `scripts/simulate.ts` | 물질수지와 규칙 테스트, 규칙 기반 플레이 측정 |
 
-Tokens: 1.58 million for the nine agents, as reported by the workflow. The main session is not counted.
-
-## Commands
+TypeScript, three.js와 Vite로 빌드합니다. 상대 경로로 배포해 GitHub Pages의 저장소 하위 경로에서 작동합니다. 원작의 계산식, 난수 시드, 조절기 ID는 유지하고 화면 문구와 로그를 번역했습니다. 자료 원제와 기술 표의 변수·세부 출처는 원문을 유지했습니다. 한글 폰트는 Noto Sans KR 일부를 로컬에 포함합니다.
 
 ```sh
-pnpm install
-pnpm dev        # http://localhost:5173/
+corepack enable
+pnpm install --frozen-lockfile
+pnpm dev
 pnpm test
-pnpm simulate   # the table above, about 80 seconds
 pnpm build
 ```
 
-More for contributors and their agents: [AGENTS.md](AGENTS.md).
+필수 버전은 원작의 `.nvmrc`와 `package.json`을 참고하세요. PC Chrome에서 시작, 3D 돔, 일시정지, 첫 조절기 변경, 작동 원리 화면을 확인했습니다. 시뮬레이션 테스트 22개를 통과했습니다. 실제 모바일 기기와 모든 이벤트 조합은 확인하지 않았습니다.
+
+## 출처와 라이선스
+
+이 저장소는 [jakozaur의 원작](https://github.com/jakozaur/advent-of-slop-22-pocket-ecosystem)을 바탕으로 한 비공식 한국어판입니다. 원작 브랜치에는 배포 라이선스가 표시되지 않았으며, 별도의 재배포 허락을 받은 것으로 해석하지 마세요. 권리자가 변경이나 게시 중단을 요청할 수 있습니다. Archivo와 three.js는 각 프로젝트 조건을, 추가한 Noto Sans KR은 [SIL OFL 1.1](public/OFL-Noto-Sans-KR.txt)을 따릅니다.

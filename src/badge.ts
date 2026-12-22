@@ -10,7 +10,7 @@ const css = `
     max-width: 100vw;
     white-space: nowrap;
     background: #0f3b2d;
-    font: 700 0.8125rem/1.2 system-ui, sans-serif;
+    font: 700 0.8125rem/1.2 "Noto Sans KR", system-ui, sans-serif;
   }
   a,
   button {
@@ -124,10 +124,10 @@ const button = (text: string): HTMLButtonElement => {
   return made;
 };
 
-// "Share", at the right end of the label: a click opens a list of the networks and "Copy link" under it. What is
+// "공유", at the right end of the label: a click opens a list of the networks and "링크 복사" under it. What is
 // shared is this page, under its own title.
 const share = (host: HTMLElement): [HTMLButtonElement, HTMLElement] => {
-  const opener = button('Share');
+  const opener = button('공유');
   opener.className = 'share';
   opener.setAttribute('aria-expanded', 'false');
   const menu = document.createElement('div');
@@ -141,7 +141,7 @@ const share = (host: HTMLElement): [HTMLButtonElement, HTMLElement] => {
     anchor.append(mark(icon), name);
     return { anchor, href };
   });
-  const copy = button('Copy link');
+  const copy = button('링크 복사');
   menu.append(...links.map(({ anchor }) => anchor), copy);
 
   const address = (): string => location.origin + location.pathname;
@@ -150,7 +150,7 @@ const share = (host: HTMLElement): [HTMLButtonElement, HTMLElement] => {
     shown = next;
     menu.hidden = !shown;
     opener.setAttribute('aria-expanded', String(shown));
-    copy.textContent = 'Copy link';
+    copy.textContent = '링크 복사';
     // The page may have set its title since it loaded.
     if (shown) for (const { anchor, href } of links) anchor.href = href(address(), document.title);
   };
@@ -158,7 +158,7 @@ const share = (host: HTMLElement): [HTMLButtonElement, HTMLElement] => {
   opener.addEventListener('click', () => open(!shown));
   copy.addEventListener('click', async () => {
     await navigator.clipboard.writeText(address());
-    copy.textContent = 'Link copied';
+    copy.textContent = '링크를 복사했습니다';
   });
   document.addEventListener('click', (event) => {
     if (!event.composedPath().includes(host)) open(false);

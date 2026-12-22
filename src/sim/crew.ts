@@ -5,10 +5,10 @@ import type { CrewMember, DeathCause } from './types';
 
 type Person = { name: string; role: string; sex: 'f' | 'm'; age: number; heightM: number; massKg: number; /** Share of any harm this person feels. An estimate, so that not everybody falters at once. */ frailty: number };
 const PEOPLE: readonly Person[] = [
-  { name: 'Amara', role: 'Commander', sex: 'f', age: 44, heightM: 1.7, massKg: 68, frailty: 1 },
-  { name: 'Mateo', role: 'Engineer', sex: 'm', age: 38, heightM: 1.78, massKg: 82, frailty: 1.1 },
-  { name: 'Ingrid', role: 'Botanist', sex: 'f', age: 35, heightM: 1.66, massKg: 63, frailty: 0.85 },
-  { name: 'Kenji', role: 'Medic', sex: 'm', age: 41, heightM: 1.73, massKg: 76, frailty: 1.2 },
+  { name: '아마라', role: '지휘관', sex: 'f', age: 44, heightM: 1.7, massKg: 68, frailty: 1 },
+  { name: '마테오', role: '공학자', sex: 'm', age: 38, heightM: 1.78, massKg: 82, frailty: 1.1 },
+  { name: '잉그리드', role: '식물학자', sex: 'f', age: 35, heightM: 1.66, massKg: 63, frailty: 0.85 },
+  { name: '겐지', role: '의무관', sex: 'm', age: 41, heightM: 1.73, massKg: 76, frailty: 1.2 },
 ];
 
 const CAUSES: readonly DeathCause[] = ['hypoxia', 'co2', 'starvation', 'cold', 'thirst', 'decompression', 'fire'];

@@ -1,3 +1,4 @@
+@font-face { font-family: "Noto Sans KR"; src: url(./font/noto-sans-kr.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
 /* A field instrument on a Mars expedition: warm basalt casing around the glass, and one accent, the blue of a
    Martian sunset. Amber and red are kept for warnings. */
 :root {
@@ -16,7 +17,7 @@
   --bad: #ff8b75;
   --bad-fill: #7c2418;
   --badge: 28px; /* height of <advent-badge>, always free at the top right */
-  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-family: 'Archivo Variable', 'Noto Sans KR', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;

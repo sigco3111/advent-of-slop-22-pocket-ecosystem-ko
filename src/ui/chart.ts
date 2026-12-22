@@ -38,7 +38,7 @@ const draw = (history: History, endSol: number, width: number): { el: SVGSVGElem
   const titled = 20;
   const y0 = [top + titled, top + titled * 2 + PLOT + 14];
   const height = (y0[1] as number) + PLOT + 24;
-  const el = svg('svg', { viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': 'Oxygen and CO2 over the run, with events' });
+  const el = svg('svg', { viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': '시간에 따른 산소·CO₂ 변화와 이벤트' });
 
   for (const e of events) {
     el.append(
@@ -49,8 +49,8 @@ const draw = (history: History, endSol: number, width: number): { el: SVGSVGElem
   }
 
   const series = [
-    { key: 'o2' as const, title: 'Oxygen in kPa. Blue band: safe.', floor: 10, safe: (s: Sample) => o2Level({ o2KPa: s.o2, pressureKPa: s.pressure }).safe },
-    { key: 'co2' as const, title: 'CO2 in kPa. Blue band: safe.', floor: 0, safe: () => LEVELS.co2.safe },
+    { key: 'o2' as const, title: '산소(kPa). 파란 띠는 안전 범위.', floor: 10, safe: (s: Sample) => o2Level({ o2KPa: s.o2, pressureKPa: s.pressure }).safe },
+    { key: 'co2' as const, title: 'CO₂(kPa). 파란 띠는 안전 범위.', floor: 0, safe: () => LEVELS.co2.safe },
   ];
   const ys: ((s: Sample) => number)[] = [];
   const dots: SVGCircleElement[] = [];
@@ -81,7 +81,7 @@ const draw = (history: History, endSol: number, width: number): { el: SVGSVGElem
     dots.push(dot);
   });
   for (const t of niceTicks(0, last, width < 500 ? 4 : 8)) {
-    el.append(svg('text', { class: 'chart-tick', x: x(t), y: height - 6, 'text-anchor': t === 0 ? 'start' : 'middle' }, t === 0 ? 'Sol 0' : number(t)));
+    el.append(svg('text', { class: 'chart-tick', x: x(t), y: height - 6, 'text-anchor': t === 0 ? 'start' : 'middle' }, t === 0 ? '0솔' : number(t)));
   }
   const cursor = svg('line', { class: 'chart-cursor', y1: top, y2: height - 22, visibility: 'hidden' });
   el.append(cursor, ...dots);
@@ -94,7 +94,7 @@ export const airChart = (history: History, endSol: number): HTMLElement => {
   const holder = h('div', 'chart', tip);
   holder.tabIndex = 0;
   holder.setAttribute('role', 'group');
-  holder.setAttribute('aria-label', 'Chart of oxygen and CO2. Arrow keys read values.');
+  holder.setAttribute('aria-label', '산소·CO₂ 그래프. 방향키로 값을 읽을 수 있습니다.');
   let drawn: ReturnType<typeof draw> | null = null;
   let index = history.samples.length - 1;
 
@@ -112,7 +112,7 @@ export const airChart = (history: History, endSol: number): HTMLElement => {
       dot.setAttribute('visibility', 'visible');
     });
     const during = history.events.filter((e) => e.hitSol <= s.sol && (e.endSol ?? Infinity) >= s.sol).map((e) => EVENTS[e.id].label);
-    tip.replaceChildren(h('b', '', `Sol ${number(Math.floor(s.sol))}`), h('span', '', `Oxygen ${number(s.o2, 1)} kPa`), h('span', '', `CO2 ${number(s.co2, 2)} kPa`), ...during.map((d) => h('span', 'chart-tip-event', d)));
+    tip.replaceChildren(h('b', '', `${number(Math.floor(s.sol))}솔`), h('span', '', `산소 ${number(s.o2, 1)} kPa`), h('span', '', `CO₂ ${number(s.co2, 2)} kPa`), ...during.map((d) => h('span', 'chart-tip-event', d)));
     tip.hidden = false;
     const w = holder.clientWidth;
     tip.style.left = `${at > w - 160 ? at - 150 : at + 10}px`;
@@ -158,8 +158,8 @@ export const airChart = (history: History, endSol: number): HTMLElement => {
   const table = h(
     'table',
     'params',
-    h('thead', '', h('tr', '', h('th', '', 'Sol'), h('th', '', 'Oxygen, kPa'), h('th', '', 'CO2, kPa'), h('th', '', 'Food, sols'))),
+    h('thead', '', h('tr', '', h('th', '', '경과 솔'), h('th', '', '산소(kPa)'), h('th', '', 'CO₂(kPa)'), h('th', '', '식량(솔)'))),
     h('tbody', '', ...rows.map((s) => h('tr', '', h('td', '', number(Math.floor(s.sol))), h('td', '', number(s.o2, 1)), h('td', '', number(s.co2, 2)), h('td', '', number(s.food))))),
   );
-  return h('div', '', holder, h('details', '', h('summary', '', 'The same as a table'), table));
+  return h('div', '', holder, h('details', '', h('summary', '', '표로 보기'), table));
 };

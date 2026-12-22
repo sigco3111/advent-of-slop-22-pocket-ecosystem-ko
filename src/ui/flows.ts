@@ -34,18 +34,18 @@ export class FlowBlock {
       list.append(row);
       this.rows.set(key, { row, label: name, bar, value });
     }
-    const netRow = h('div', 'flow-row flow-net', h('span', 'flow-label', 'Net'), h('span', 'flow-track', this.netBar), this.net);
+    const netRow = h('div', 'flow-row flow-net', h('span', 'flow-label', '순변화'), h('span', 'flow-track', this.netBar), this.net);
     netRow.setAttribute('role', 'listitem');
     list.append(netRow);
     this.el = h(
       'section',
       `flow ${cls}`,
-      h('div', 'flow-head', h('h2', '', title), h('span', 'flow-unit', unit), h('span', 'flow-key', `Right: ${signWords[1].toLowerCase()}`)),
+      h('div', 'flow-head', h('h2', '', title), h('span', 'flow-unit', unit), h('span', 'flow-key', `오른쪽: ${signWords[1]}`)),
       h('div', 'flow-axis', h('span', '', signWords[0]), h('span', '', signWords[1])),
       list,
       this.say,
     );
-    if (title === 'Power' || title === 'Food') this.say.hidden = true;
+    if (title === '전력' || title === '식량') this.say.hidden = true;
   }
 
   update(flows: Record<string, number>, sentence = ''): void {
@@ -97,18 +97,18 @@ export const totalsTable = (caption: string, flows: Record<string, number>, keys
   const scale = Math.max(...rows.map((r) => Math.abs(r.v)), 1);
   const net = rows.reduce((sum, r) => sum + r.v, 0);
   const table = h('div', 'flow-rows');
-  for (const { label, v } of [...rows, { label: 'Net', v: net }]) {
-    const bar = h('i', label === 'Net' ? 'flow-bar net' : 'flow-bar');
+  for (const { label, v } of [...rows, { label: '순변화', v: net }]) {
+    const bar = h('i', label === '순변화' ? 'flow-bar net' : 'flow-bar');
     bar.dataset['sign'] = v < 0 ? 'out' : 'in';
     bar.style.transform = `scaleX(${(v / scale).toFixed(4)})`;
-    const row = h('div', label === 'Net' ? 'flow-row flow-net' : 'flow-row', h('span', 'flow-label', label), h('span', 'flow-track', bar), h('span', 'flow-value', signed(v)));
+    const row = h('div', label === '순변화' ? 'flow-row flow-net' : 'flow-row', h('span', 'flow-label', label), h('span', 'flow-track', bar), h('span', 'flow-value', signed(v)));
     table.append(row);
   }
   return h(
     'section',
-    'flow totals',
-    h('div', 'flow-head', h('h3', '', caption), h('span', 'flow-unit', 'kg over the whole run')),
-    h('div', 'flow-axis', h('span', '', 'Taken from the air'), h('span', '', 'Added to the air')),
+    '흐름 합계',
+    h('div', 'flow-head', h('h3', '', caption), h('span', 'flow-unit', '전체 진행 중 kg')),
+    h('div', 'flow-axis', h('span', '', '대기에서 제거'), h('span', '', '대기에 추가')),
     table,
   );
 };

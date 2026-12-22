@@ -26,7 +26,7 @@ const readSeed = (): { seed: number; notice: string | null } => {
   const match = /^dome=(\d{1,9})$/.exec(hash);
   if (match?.[1] !== undefined) return { seed: Number(match[1]), notice: null };
   const seed = newSeed();
-  return { seed, notice: `The link names no dome: "${hash.slice(0, 40)}". This is a new one, number ${seed}.` };
+  return { seed, notice: `링크에 유효한 돔 번호가 없습니다("${hash.slice(0, 40)}"). 새 돔 ${seed}을 엽니다.` };
 };
 const writeSeed = (seed: number): void => history.replaceState(null, '', `#dome=${seed}`);
 
@@ -72,7 +72,7 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
     if (!on) hud.closeHint();
     showState();
   };
-  const togglePause = (): void => pause(!paused, 'Paused. You can still set the dials.');
+  const togglePause = (): void => pause(!paused, '일시정지 중에도 조절기를 바꿀 수 있습니다.');
 
   const hud = new Hud({
     setControls: (next) => {
@@ -127,7 +127,7 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
   };
   const openHow = (): void => {
     if (how !== null) return;
-    pause(true, 'Paused. You can still set the dials.');
+    pause(true, '일시정지 중에도 조절기를 바꿀 수 있습니다.');
     const back = document.activeElement;
     how = { el: howSheet(closeHow), back };
     app.append(how.el);
@@ -178,7 +178,7 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
   new ResizeObserver(measure).observe(hud.stage);
   addEventListener('resize', measure);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !paused) pause(true, 'Paused while the tab was hidden.');
+    if (document.hidden && !paused) pause(true, '탭을 벗어나 일시정지했습니다.');
   });
   addEventListener('hashchange', () => {
     const next = readSeed();
@@ -205,7 +205,7 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
       if (running) {
         sim.advance(dt * speed * SOLS_PER_SECOND);
         past.record(sim.snapshot);
-        if (hints && sim.snapshot.status === 'running' && hud.hints(sim.snapshot, past, dt)) pause(true, 'Paused while you read. You can still set the dials.');
+        if (hints && sim.snapshot.status === 'running' && hud.hints(sim.snapshot, past, dt)) pause(true, '설명을 읽는 동안 일시정지합니다. 조절기는 바꿀 수 있습니다.');
       }
       sincePanels += dt;
       if (sincePanels >= PANEL_SECONDS && phase !== 'start' && phase !== 'report') {
@@ -221,7 +221,7 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
       } else if (phase === 'ending' && (ending -= dt) <= 0) showReport();
       scene.update(sim.snapshot, dt, running);
     } catch (error) {
-      fail('The dome stopped', 'Something in the page broke. Reload to start again. The error was:', error);
+      fail('돔이 멈췄습니다', '페이지에서 오류가 발생했습니다. 새로고침하면 다시 시작합니다. 오류:', error);
       return;
     }
     requestAnimationFrame(frame);
@@ -231,18 +231,18 @@ const run = (scene: DomeScene, canvas: HTMLCanvasElement): void => {
 
 const canvas = h('canvas', 'dome');
 canvas.setAttribute('role', 'img');
-canvas.setAttribute('aria-label', 'The dome on Mars, with its crops and crew');
+canvas.setAttribute('aria-label', '작물과 대원들이 있는 화성 돔');
 app.append(canvas);
 let scene: DomeScene | null = null;
 try {
   scene = createDomeScene(canvas);
 } catch (error) {
-  fail('This browser cannot draw the dome', 'The game needs WebGL. Turn on hardware acceleration, or try another browser. The error was:', error);
+  fail('이 브라우저에서는 돔을 그릴 수 없습니다', '게임에 WebGL이 필요합니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용하세요. 오류:', error);
 }
 if (scene !== null) {
   try {
     run(scene, canvas);
   } catch (error) {
-    fail('The dome could not be built', 'Something in the page broke. Reload to try again. The error was:', error);
+    fail('돔을 만들지 못했습니다', '페이지에서 오류가 발생했습니다. 새로고침해서 다시 시도하세요. 오류:', error);
   }
 }

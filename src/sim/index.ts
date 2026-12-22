@@ -144,10 +144,10 @@ class Dome implements Simulation {
     this.potato = { share, lush: 0.8, health: 1, filling: [tubers, tubers] };
     this.soy = { share: 1 - share, lush: 0.8, health: 1, filling: [pods, pods] };
     this.greens = P.cropDelay * (potatoes * P.potatoCarbon + beans * P.soyCarbon) - 2 * (tubers * P.potatoCarbon + pods * P.soyBeanCarbon);
-    this.say('info', 'The dome is sealed. The rescue ship lands in 500 sols.');
+    this.say('info', '돔이 밀폐됐습니다. 구조선이 500솔 뒤에 도착합니다.');
     const soil =
-      this.vigour > 1.4 ? 'The soil is very active: its microbes use a lot of oxygen.' : this.vigour < 0.8 ? 'The soil is quiet: its microbes use little oxygen.' : 'The soil is moderately active.';
-    const light = this.daylight > 1.1 ? 'The site is sunny.' : this.daylight < 0.9 ? 'The site gets little sun.' : 'The site gets average sun.';
+      this.vigour > 1.4 ? '토양의 활동이 활발합니다. 미생물이 산소를 많이 소모합니다.' : this.vigour < 0.8 ? '토양의 활동이 적습니다. 미생물이 산소를 조금 소모합니다.' : '토양의 활동은 보통입니다.';
+    const light = this.daylight > 1.1 ? '햇빛이 풍부한 곳입니다.' : this.daylight < 0.9 ? '햇빛이 적은 곳입니다.' : '햇빛은 보통입니다.';
     this.say('info', `${soil} ${light}`);
     this.flow(0);
   }
@@ -508,47 +508,47 @@ class Dome implements Simulation {
       if (e.warnSol < e.startSol && this.reached(e.warnSol)) this.say('warn', this.forecast(e));
       if (this.reached(e.startSol)) this.hit(e);
       if (e.endSol !== null && this.reached(e.endSol)) {
-        if (e.id === 'dustStorm') this.say('info', 'The storm is over. Dust is left on the solar panels, so they give less power.');
-        if (e.id === 'coldSnap') this.say('good', 'The cold snap is over. Heating needs less power again.');
-        if (e.id === 'lampFailure') this.say('good', 'The lamps are repaired.');
+        if (e.id === 'dustStorm') this.say('info', '모래폭풍이 끝났습니다. 먼지가 쌓인 태양광 패널은 발전량이 줄었습니다.');
+        if (e.id === 'coldSnap') this.say('good', '한파가 끝났습니다. 난방 전력 수요가 줄었습니다.');
+        if (e.id === 'lampFailure') this.say('good', '재배등이 복구됐습니다.');
       }
     }
   }
 
   private forecast(e: PlannedEvent): string {
     const hard = e.severity > 0.6;
-    const inSols = `in ${e.startSol - e.warnSol} sols`;
-    if (e.id === 'dustStorm') return `A ${hard ? 'severe ' : ''}dust storm arrives ${inSols}. Solar power and daylight will drop. Fill the battery.`;
-    if (e.id === 'coldSnap') return `A ${hard ? 'hard ' : ''}cold snap comes ${inSols}. Heating will need more power.`;
-    if (e.id === 'blight') return 'Spots on the potato leaves. It is blight. Clear it now, before it spreads.';
-    return `Some lamp drivers are failing. They will go out ${inSols}. Store food and oxygen.`;
+    const inSols = `${e.startSol - e.warnSol}솔 뒤`;
+    if (e.id === 'dustStorm') return `${inSols} ${hard ? '강한 ' : ''}모래폭풍이 닥칩니다. 일조량과 태양광 발전량이 줄어듭니다. 배터리를 충전하세요.`;
+    if (e.id === 'coldSnap') return `${inSols} ${hard ? '심한 ' : ''}한파가 옵니다. 난방에 전력이 더 필요합니다.`;
+    if (e.id === 'blight') return '감자 잎에 역병 반점이 생겼습니다. 퍼지기 전에 제거하세요.';
+    return `재배등 일부가 ${inSols} 꺼집니다. 식량과 산소를 비축하세요.`;
   }
 
   private hit(e: PlannedEvent): void {
     if (e.id === 'meteorite') {
       const mm = P.holeMinMm + e.severity * (P.holeMaxMm - P.holeMinMm);
       this.holeM2 += Math.PI * (mm / 2000) ** 2;
-      this.say('bad', `A meteorite made a ${mm.toFixed(1)} mm hole in the dome. Air is leaking out. Patch it.`);
+      this.say('bad', `운석이 돔에 ${mm.toFixed(1)} mm 구멍을 냈습니다. 공기가 새고 있으니 막으세요.`);
     } else if (e.id === 'blight') {
       this.blight = true;
-      this.say('bad', 'Blight is killing the potatoes. Clear it to save the rest.');
-    } else if (e.id === 'dustStorm') this.say('bad', 'The dust storm is here. Panels give little power and crops get little daylight.');
-    else if (e.id === 'coldSnap') this.say('warn', 'The cold snap is here. Heating takes more power.');
-    else this.say('warn', 'Many lamps went out. Crops grow slower and make less oxygen until they are repaired.');
+      this.say('bad', '역병으로 감자가 죽고 있습니다. 아직 살아 있는 감자를 지키세요.');
+    } else if (e.id === 'dustStorm') this.say('bad', '모래폭풍이 닥쳤습니다. 패널 발전량과 작물에 닿는 햇빛이 줄었습니다.');
+    else if (e.id === 'coldSnap') this.say('warn', '한파가 닥쳤습니다. 난방에 전력이 더 듭니다.');
+    else this.say('warn', '재배등 여러 개가 꺼졌습니다. 복구될 때까지 작물 성장과 산소 생산이 줄어듭니다.');
   }
 
   private obstacle(id: ActionId): string | null {
-    if (this.status !== 'running') return 'The run is over';
-    if (this.job?.id === id) return 'The crew is on it';
-    if (this.uses.get(id) === 0) return id === 'releaseO2' ? 'The reserve is empty' : 'Already done';
+    if (this.status !== 'running') return '임무가 끝났습니다';
+    if (this.job?.id === id) return '대원이 이미 작업하고 있습니다';
+    if (this.uses.get(id) === 0) return id === 'releaseO2' ? '예비 산소가 없습니다' : '이미 끝낸 작업입니다';
     if (id === 'dustPanels') {
-      if (this.strength('dustStorm', 1, 1, 1, 1) > 0) return 'Wait for the storm to end';
-      if (this.dust < 0.05) return 'The panels are clean';
+      if (this.strength('dustStorm', 1, 1, 1, 1) > 0) return '폭풍이 끝나기를 기다리세요';
+      if (this.dust < 0.05) return '패널이 깨끗합니다';
     }
-    if (id === 'patchLeak' && this.holeM2 === 0) return 'There is no hole';
-    if (id === 'clearBlight' && !this.spotted()) return 'There is no blight';
-    if (id === 'releaseO2' && this.releasing > 0) return 'A bank is still emptying';
-    return this.job === null ? null : 'The crew is busy';
+    if (id === 'patchLeak' && this.holeM2 === 0) return '누출 구멍이 없습니다';
+    if (id === 'clearBlight' && !this.spotted()) return '역병이 없습니다';
+    if (id === 'releaseO2' && this.releasing > 0) return '예비 산소를 방출 중입니다';
+    return this.job === null ? null : '대원이 다른 작업 중입니다';
   }
 
   /** The blight that shows now, spreading or not yet. */
@@ -562,7 +562,7 @@ class Dome implements Simulation {
     this.job.done += (dt * workRate(this.crew, this.air())) / JOBS[id].sols;
     if (id === 'dustPanels' && this.strength('dustStorm', 1, 1, 1, 1) > 0) {
       this.job = null;
-      this.say('warn', 'The storm stopped the work on the panels.');
+      this.say('warn', '폭풍 때문에 패널 청소가 중단됐습니다.');
       return;
     }
     if (this.job.done < 1) return;
@@ -571,17 +571,17 @@ class Dome implements Simulation {
     if (left !== undefined) this.uses.set(id, left - 1);
     if (id === 'dustPanels') {
       this.dust = 0.02;
-      this.say('good', 'The solar panels are clean. They give full power again.');
+      this.say('good', '패널이 깨끗해졌습니다. 발전량이 회복됐습니다.');
     } else if (id === 'patchLeak') {
       this.holeM2 = 0;
       for (const e of this.plan) if (e.id === 'meteorite' && this.sol >= e.startSol) this.cleared.add(e);
-      this.say('good', 'The hole is patched. The air that leaked out is gone.');
+      this.say('good', '구멍을 막았습니다. 이미 새어 나간 공기는 돌아오지 않습니다.');
     } else if (id === 'sealConcrete') {
       this.sealed = true;
-      this.say('good', 'The concrete is sealed. It hardly takes CO2 any more, so more stays in the air. Use the scrubber if it builds up.');
+      this.say('good', '콘크리트를 밀봉했습니다. 공기 중 CO₂가 더 많이 남습니다. 너무 쌓이면 제거기를 쓰세요.');
     } else if (id === 'releaseO2') {
       this.releasing = P.reserveKg;
-      this.say('good', `A reserve bank is open. It adds ${P.reserveKg} kg of oxygen. ${left === 1 ? 'It was the last one.' : `${(left ?? 0) - 1} left.`}`);
+      this.say('good', `예비 탱크가 열려 산소 ${P.reserveKg} kg을 공급합니다. ${left === 1 ? '마지막 예비분입니다.' : `${(left ?? 0) - 1}회 남았습니다.`}`);
     } else {
       const e = this.spotted();
       if (e !== undefined) this.cleared.add(e);
@@ -589,7 +589,7 @@ class Dome implements Simulation {
       // Sick plants are pulled out.
       this.potato.health *= 0.9;
       this.waste(this.potato, 0.1, P.potatoCarbon);
-      this.say('good', 'The blight is cleared. The sick plants are gone and the potatoes can grow back.');
+      this.say('good', '역병을 제거했습니다. 병든 작물을 걷어내 감자가 다시 자랄 수 있습니다.');
     }
   }
 
@@ -604,7 +604,7 @@ class Dome implements Simulation {
     this.soy.health *= 0.8;
     this.waste(this.potato, 0.2, P.potatoCarbon);
     this.waste(this.soy, 0.2, P.soyBeanCarbon);
-    this.say('bad', `Fire in the dome. ${percent > LEVELS.o2Percent.safe[1] ? `At ${percent.toFixed(0)}% oxygen, things burn easily.` : 'It can happen at any oxygen level that people can breathe.'} It hurt the crew and the crops.`);
+    this.say('bad', `돔에 불이 났습니다. ${percent > LEVELS.o2Percent.safe[1] ? `산소가 ${percent.toFixed(0)}%이므로 불이 붙기 쉽습니다.` : '사람이 숨 쉴 수 있는 산소 농도에서는 언제든 화재가 날 수 있습니다.'} 대원과 작물이 피해를 입었습니다.`);
   }
 
   private watch(air: Air): void {
@@ -613,45 +613,45 @@ class Dome implements Simulation {
     const { o2, o2Percent, co2, temperature, pressure, water, dust } = LEVELS;
     const daysLeft = this.daysLeft();
     const food = foodLevel({ sol: this.sol, food: { stockKcal: this.food, flows: this.foodFlows } });
-    this.notice('o2early', air.o2KPa < o2.safe[0], air.o2KPa > o2.safe[0] + 1, 'warn', `Oxygen is below ${o2.safe[0]} kPa. See what takes it from the air.`);
-    this.notice('o2', air.o2KPa < 17.5, air.o2KPa > 18.5, 'warn', 'Oxygen is below 17.5 kPa. The crew tires faster and jobs take longer.');
-    this.notice('o2bad', air.o2KPa < o2.limit[0], air.o2KPa > o2.limit[0] + 1, 'bad', 'Oxygen is close to the level that harms people.');
-    this.notice('fire', percent > o2Percent.safe[1], percent < o2Percent.safe[1] - 1, 'warn', `Oxygen is above ${o2Percent.safe[1]}% of the air. The more there is, the easier things burn. Make less of it.`);
-    this.notice('co2', air.co2KPa > co2.safe[1], air.co2KPa < 0.6, 'warn', 'CO2 is high. The crew has headaches and works more slowly.');
-    this.notice('co2bad', air.co2KPa > co2.limit[1], air.co2KPa < co2.safe[1], 'bad', 'CO2 is harming the crew.');
+    this.notice('o2early', air.o2KPa < o2.safe[0], air.o2KPa > o2.safe[0] + 1, 'warn', `산소가 ${o2.safe[0]} kPa 아래입니다. 무엇이 산소를 쓰는지 확인하세요.`);
+    this.notice('o2', air.o2KPa < 17.5, air.o2KPa > 18.5, 'warn', '산소가 17.5 kPa 아래입니다. 대원이 더 빨리 지쳐 작업 시간이 늘어납니다.');
+    this.notice('o2bad', air.o2KPa < o2.limit[0], air.o2KPa > o2.limit[0] + 1, 'bad', '산소가 인체에 해로운 수준에 가깝습니다.');
+    this.notice('fire', percent > o2Percent.safe[1], percent < o2Percent.safe[1] - 1, 'warn', `산소가 ${o2Percent.safe[1]}%를 넘었습니다. 산소가 많을수록 불이 붙기 쉽습니다. 생산량을 줄이세요.`);
+    this.notice('co2', air.co2KPa > co2.safe[1], air.co2KPa < 0.6, 'warn', 'CO₂가 높습니다. 대원에게 두통이 생기고 작업이 느려집니다.');
+    this.notice('co2bad', air.co2KPa > co2.limit[1], air.co2KPa < co2.safe[1], 'bad', 'CO₂가 대원의 건강을 해치고 있습니다.');
     this.notice('carbon', air.co2KPa < co2.safe[0], air.co2KPa > 0.07, 'warn', this.sealed
-      ? 'The crops are short of CO2. The scrubber may be taking too much.'
-      : 'The crops are short of CO2. The scrubber and the bare concrete take it first.');
-    this.notice('cold', this.warmth < temperature.safe[0], this.warmth > 17, 'warn', 'The dome is getting cold. Crops slow down below 16 °C.');
-    this.notice('coldbad', this.warmth < temperature.limit[0], this.warmth > temperature.limit[0] + 2, 'bad', 'The cold now harms the crew. Crops die close to freezing.');
-    this.notice('power', charge < 0.02, charge > 0.15, 'bad', 'The battery is flat. Every machine gets less power than it needs.');
-    this.notice('dust', this.dust > dust.safe[1], this.dust < 0.1, 'warn', 'Dust covers the solar panels. They give a third less power.');
-    this.notice('food', daysLeft < food.safe[0], daysLeft > food.safe[0] + 15, 'warn', `Food for ${Math.floor(daysLeft)} sols is left in the store. New growth takes about 45 sols to reach the plate.`);
-    this.notice('foodbad', daysLeft < food.limit[0], daysLeft > 20, 'bad', 'The food store is almost empty. The crew can eat only what is harvested each sol.');
-    this.notice('soil', this.nutrients < 0.35, this.nutrients > 0.5, 'warn', 'The soil is running out of nutrients. Crops need compost.');
-    this.notice('water', this.litres < P.startWaterL * water.safe[0], this.litres > P.startWaterL * 0.25, 'warn', 'Water is low. Electrolysis uses most of it.');
-    this.notice('waterbad', this.litres <= 0, this.litres > 50, 'bad', 'The water is gone. Without it people and crops die within sols.');
-    this.notice('pressure', air.pressureKPa < pressure.safe[0], air.pressureKPa > pressure.safe[0] + 3, 'warn', 'The air is getting thin. Low pressure makes breathing harder.');
-    this.notice('pressurebad', air.pressureKPa < pressure.limit[0], air.pressureKPa > pressure.limit[0] + 3, 'bad', 'The air is very thin. Each breath brings the crew much less oxygen.');
+      ? '작물에 CO₂가 부족합니다. 제거기가 너무 많이 흡수하고 있을 수 있습니다.'
+      : '제거기와 콘크리트가 CO₂를 먼저 흡수해 작물에 부족합니다.');
+    this.notice('cold', this.warmth < temperature.safe[0], this.warmth > 17, 'warn', '돔이 차가워지고 있습니다. 16 °C 아래로 떨어지면 작물의 성장이 느려집니다.');
+    this.notice('coldbad', this.warmth < temperature.limit[0], this.warmth > temperature.limit[0] + 2, 'bad', '추위가 대원의 건강을 해칩니다. 영하에 가까워지면 작물이 죽습니다.');
+    this.notice('power', charge < 0.02, charge > 0.15, 'bad', '배터리가 방전됐습니다. 모든 장비의 전력이 부족합니다.');
+    this.notice('dust', this.dust > dust.safe[1], this.dust < 0.1, 'warn', '태양광 패널에 먼지가 쌓여 발전량이 3분의 1 줄었습니다.');
+    this.notice('food', daysLeft < food.safe[0], daysLeft > food.safe[0] + 15, 'warn', `저장한 식량은 ${Math.floor(daysLeft)}솔분입니다. 새 작물이 식탁에 오르기까지 약 45솔이 걸립니다.`);
+    this.notice('foodbad', daysLeft < food.limit[0], daysLeft > 20, 'bad', '저장 식량이 거의 없습니다. 대원은 매 솔 수확분만 먹을 수 있습니다.');
+    this.notice('soil', this.nutrients < 0.35, this.nutrients > 0.5, 'warn', '토양 양분이 고갈되고 있습니다. 작물에 퇴비가 필요합니다.');
+    this.notice('water', this.litres < P.startWaterL * water.safe[0], this.litres > P.startWaterL * 0.25, 'warn', '물이 부족합니다. 대부분 전기분해에서 소모됩니다.');
+    this.notice('waterbad', this.litres <= 0, this.litres > 50, 'bad', '물이 바닥났습니다. 수 솔 안에 대원과 작물이 죽을 수 있습니다.');
+    this.notice('pressure', air.pressureKPa < pressure.safe[0], air.pressureKPa > pressure.safe[0] + 3, 'warn', '공기가 희박해지고 있습니다. 기압이 낮아 숨쉬기 어렵습니다.');
+    this.notice('pressurebad', air.pressureKPa < pressure.limit[0], air.pressureKPa > pressure.limit[0] + 3, 'bad', '공기가 몹시 희박해 대원이 한 번 숨 쉴 때 얻는 산소가 크게 줄었습니다.');
     const thin = this.crew.some((b) => b.alive && weightLoss(b) > 0.2);
-    this.notice('thin', thin, false, 'bad', 'Someone has lost a fifth of their weight. Below this, health goes too.');
+    this.notice('thin', thin, false, 'bad', '대원 중 한 명의 몸무게가 20% 줄었습니다. 더 줄면 건강이 악화됩니다.');
     const fat = this.crew.some((b) => b.alive && b.fatShare < 0.06);
-    this.notice('fat', fat, false, 'warn', 'The diet has too little fat. The crew needs soybeans to stay healthy.');
-    this.notice('sun', sunFactor(this.sol + this.season) < 0.85, sunFactor(this.sol + this.season) > 0.9, 'info', 'Mars is far from the Sun now. Daylight and solar power are at their weakest.');
+    this.notice('fat', fat, false, 'warn', '식단에 지방이 너무 적습니다. 대원의 건강을 위해 콩이 필요합니다.');
+    this.notice('sun', sunFactor(this.sol + this.season) < 0.85, sunFactor(this.sol + this.season) > 0.9, 'info', '화성이 태양에서 멀어져 햇빛과 태양광 발전량이 가장 낮습니다.');
   }
 
   private died(b: Body, cause: DeathCause): void {
     this.deaths.push(cause);
     const why: Record<DeathCause, string> = {
-      hypoxia: 'There was too little oxygen.',
-      co2: 'There was too much CO2.',
-      starvation: 'There was too little food, or the wrong food.',
-      cold: 'The dome was too cold.',
-      thirst: 'There was no water.',
-      decompression: 'The air pressure was too low.',
-      fire: 'It was the fire.',
+      hypoxia: '산소가 부족했습니다.',
+      co2: 'CO₂가 과도했습니다.',
+      starvation: '식량 또는 영양이 부족했습니다.',
+      cold: '돔이 너무 추웠습니다.',
+      thirst: '물이 없었습니다.',
+      decompression: '기압이 너무 낮았습니다.',
+      fire: '화재가 원인이었습니다.',
     };
-    this.entries.push({ sol: this.sol, tone: 'bad', text: `${b.name} has died. ${why[cause]}`, death: { name: b.name, cause } });
+    this.entries.push({ sol: this.sol, tone: 'bad', text: `${b.name} 사망. ${why[cause]}`, death: { name: b.name, cause } });
   }
 
   private finish(): void {
@@ -667,10 +667,10 @@ class Dome implements Simulation {
     // Up to 100 points for time, 150 per survivor, 300 for their health.
     const score = Math.round((100 * Math.min(this.sol, SOLS_TO_RESCUE)) / SOLS_TO_RESCUE + 150 * alive.length + 300 * health);
     const lost = alive.reduce((sum, b) => sum + weightLoss(b), 0) / Math.max(1, alive.length);
-    const title = !won ? 'The dome went silent' : alive.length < CREW_SIZE ? 'Rescued, but not all' : health <= 0.8 ? 'All four are alive' : lost > 0.15 ? 'All four lived, but thin' : 'All four in good health';
+    const title = !won ? '돔이 고요해졌다' : alive.length < CREW_SIZE ? '구조됐지만 전원은 아니다' : health <= 0.8 ? '네 명 모두 생존' : lost > 0.15 ? '네 명 모두 생존, 체중 감소' : '네 명 모두 건강하게 생존';
     this.result = { score, survivors: alive.length, title, cause };
-    if (won) this.say('good', `The rescue ship has landed. ${alive.length} of ${CREW_SIZE} walked out.`);
-    else this.say('bad', 'Nobody is left. The dome goes on without people.');
+    if (won) this.say('good', `구조선이 착륙했습니다. ${CREW_SIZE}명 중 ${alive.length}명이 돔을 나왔습니다.`);
+    else this.say('bad', '아무도 남지 않았습니다. 돔은 사람 없이 돌아갑니다.');
   }
 
   /** Sols the store would last if nothing more were harvested. */
